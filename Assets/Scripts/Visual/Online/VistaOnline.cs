@@ -55,6 +55,12 @@ public class VistaOnline : MonoBehaviour
     public Color colorAccionElegida = new Color(1f, 0.92f, 0.45f);
     private Dictionary<Button, ColorBlock> coloresOriginales;   // para restaurar el color de cada botón
 
+    [Header("Espectador (unirse a mirar) · opcional")]
+    [Tooltip("Cartel que se muestra cuando entrás como espectador (no sos jugador).")]
+    public GameObject avisoEspectador;
+    [Tooltip("Objetos a OCULTAR si sos espectador (ej. la barra de acciones, la mano, el botón comprar).")]
+    public GameObject[] ocultarSiEspectador;
+
     // Animación de cada barra (si la barra tiene el componente AnimacionBarraHP). Opcional.
     private AnimacionBarraHP[] barrasAnim;
     private int[] hpPrevio;           // HP anterior por número de jugador (-1 = aún no visto); detecta el delta
@@ -144,7 +150,9 @@ public class VistaOnline : MonoBehaviour
             if (!ocupado) continue;
 
             // El panel (slot) 's' muestra al jugador relativo: yo en el 0, y los demás girando.
-            int p = (cant > 0) ? ((miNumero + s) % cant) : s;
+            // Espectador (miNumero < 0): vista neutral, sin rotar (panel 0 = Jugador 0).
+            int baseRot = (miNumero >= 0) ? miNumero : 0;
+            int p = (cant > 0) ? ((baseRot + s) % cant) : s;
 
             EstadoJugador j = lista[p];
             // El resaltado compara contra el número REAL del jugador (turno/objetivo son absolutos).
@@ -209,8 +217,8 @@ public class VistaOnline : MonoBehaviour
             }
         }
         // Monedas: SIEMPRE las MÍAS (el ícono está al lado de mi propio panel), no las del que está en turno.
-        if (textoMonedas != null && miNumero >= 0 && miNumero < cant)
-            textoMonedas.text = lista[miNumero].monedas + "";
+        if (textoMonedas != null)
+            textoMonedas.text = (miNumero >= 0 && miNumero < cant) ? (lista[miNumero].monedas + "") : "";
 
         // Contador de rondas: si hay límite, cuenta cuántas QUEDAN (10, 9, 8...); si no, muestra la actual.
         if (textoRonda != null)
@@ -229,6 +237,9 @@ public class VistaOnline : MonoBehaviour
 
         // Botones: habilitar/apagar según lo que YO puedo hacer ahora, y resaltar la acción elegida.
         ActualizarBotones(miNumero, turno, cant);
+
+        // Espectador: muestra el cartel y oculta la UI de juego (si asignaste esos objetos).
+        MostrarModoEspectador(miNumero < 0);
     }
 
     // Habilita/apaga cada botón según el estado del turno (mismo criterio que el HotSeat, pero del lado
@@ -307,13 +318,22 @@ public class VistaOnline : MonoBehaviour
         }
     }
 
+    // Muestra/oculta la UI de espectador: el cartel visible y los objetos de juego ocultos.
+    private void MostrarModoEspectador(bool esEspectador)
+    {
+        if (avisoEspectador != null) avisoEspectador.SetActive(esEspectador);
+        if (ocultarSiEspectador != null)
+            foreach (GameObject go in ocultarSiEspectador)
+                if (go != null) go.SetActive(!esEspectador);
+    }
+
     // Mi número de jugador: busco MI clientId en la lista sincronizada (igual que el lobby busca su slot).
-    // Si no me encuentro (fallback), devuelvo 0 → se ve sin rotar.
+    // Si no me encuentro, devuelvo -1 → soy ESPECTADOR.
     private int MiNumero(NetworkList<EstadoJugador> lista)
     {
         ulong miId = (NetworkManager.Singleton != null) ? NetworkManager.Singleton.LocalClientId : ulong.MaxValue;
         for (int i = 0; i < lista.Count; i++)
             if (lista[i].clientId == miId) return i;
-        return 0;
+        return -1;   // no estoy en la lista → soy ESPECTADOR (no jugador)
     }
 }

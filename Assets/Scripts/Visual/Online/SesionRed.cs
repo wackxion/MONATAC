@@ -57,6 +57,8 @@ public class SesionRed : MonoBehaviour
     // (server) clientId → playerId que llegó en la aprobación; se lee al conectarse y se descarta.
     private readonly Dictionary<ulong, string> playerIdPendiente = new Dictionary<ulong, string>();
     public bool PartidaIniciada { get; private set; }
+    // (server) clientIds que entraron como ESPECTADORES (sin slot de jugador).
+    private readonly HashSet<ulong> espectadores = new HashSet<ulong>();
 
     // Identificador ESTABLE de este jugador (sobrevive a cerrar/abrir la app). Guardado en PlayerPrefs, con
     // prefijo editor/build para que, al probar en la MISMA PC, el editor (host) y la build (cliente) no choquen.
@@ -117,6 +119,7 @@ public class SesionRed : MonoBehaviour
         TiempoTurnoConfig = 30;
         numeroDePlayerId.Clear();
         playerIdPendiente.Clear();
+        espectadores.Clear();
         PartidaIniciada = false;
     }
 
@@ -203,6 +206,13 @@ public class SesionRed : MonoBehaviour
         string playerId = playerIdPendiente.TryGetValue(clientId, out string pid) ? pid : "";
         playerIdPendiente.Remove(clientId);
 
+        // Espectador: aprobado pero SIN slot de jugador → no entra al roster (NumeroDe seguirá dando -1).
+        if (espectadores.Contains(clientId))
+        {
+            Debug.Log("[SesionRed] Espectador conectado [clientId " + clientId + "].");
+            return;
+        }
+
         int numero;
         if (!string.IsNullOrEmpty(playerId) && numeroDePlayerId.TryGetValue(playerId, out int viejo))
         {
@@ -244,8 +254,8 @@ public class SesionRed : MonoBehaviour
             resp.Approved = true;          // en el lobby (jugador nuevo) o reconexión de un conocido
         else
         {
-            resp.Approved = false;         // partida en curso y desconocido → no entra (espectador = futuro)
-            resp.Reason = "La partida ya está en curso.";
+            resp.Approved = true;          // partida en curso y desconocido → entra como ESPECTADOR (mira, no juega)
+            espectadores.Add(req.ClientNetworkId);
         }
     }
 
@@ -256,6 +266,7 @@ public class SesionRed : MonoBehaviour
 
         if (nm.IsServer)
         {
+            espectadores.Remove(clientId);
             if (jugadorDeCliente.TryGetValue(clientId, out int numero))
                 Debug.Log("[SesionRed] Jugador " + numero + " se desconectó  [clientId " + clientId + "].");
             return;
