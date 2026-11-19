@@ -5,10 +5,12 @@
 
 ---
 
-## Herramienta utilizada
-Para parte del desarrollo usé **IA generativa** (Claude / Claude Code, de Anthropic) como **asistente de
-programación y documentación**, trabajando de manera guiada: yo marcaba qué quería, la IA proponía código
-o texto, y yo lo **revisaba, integraba, probaba y corregía** antes de darlo por válido.
+## Herramientas utilizadas
+- **Claude / Claude Code (Anthropic):** asistente de **programación y documentación**. Trabajé de manera
+  guiada: yo marcaba qué quería, la IA proponía código o texto, y yo lo **revisaba, integraba, probaba y
+  corregía** antes de darlo por válido.
+- **ChatGPT (OpenAI):** generación de parte del **arte e imágenes** del juego (personajes, fondos, íconos) y
+  apoyo de ideas/conceptos de diseño visual. **El arte de las cartas NO es de IA**: lo dibujó **Pilar**.
 
 ## En qué partes se usó
 - **Capa de red (online):** adaptación de la lógica del juego al modelo cliente/servidor con Netcode for
@@ -16,12 +18,15 @@ o texto, y yo lo **revisaba, integraba, probaba y corregía** antes de darlo por
   por `NetworkVariable`/`NetworkList`, flujo de turno, pantalla de carga, manejo de conexión).
 - **Pulido del online:** conectar sonidos, estados de botones, contador de rondas, animación de la carta
   grupal, reusando componentes que ya existían en el modo HotSeat.
-- **Features de red avanzadas:** **tiempo límite de turno** (con `ServerTime`) y **reconexión de clientes**
-  (Connection Approval + `playerId` estable para volver al mismo lugar).
+- **Features de red avanzadas:** **tiempo límite de turno** (con `ServerTime`), **reconexión de clientes**
+  (Connection Approval + `playerId` estable para volver al mismo lugar) y **modo espectador** (unirse a mirar
+  una partida en curso).
 - **Documentación:** redacción y organización de notas de estudio/defensa, el **diagrama UML** y el
   **informe técnico**, a partir del código real del proyecto.
 - **Depuración:** ayuda para encontrar y explicar la causa de algunos bugs (ej. sincronización de nombres,
   estado de red que quedaba colgado al reconectar).
+- **Arte e imágenes:** personajes, fondos e íconos generados con **ChatGPT**; yo los seleccioné, ajusté e
+  integré en Unity. **Las cartas no son de IA**: las dibujó **Pilar** (del equipo).
 
 ## En qué NO se usó / qué hice yo
 - El **diseño del juego** y las **decisiones** (reglas, balance, qué construir y en qué orden) fueron mías.

@@ -1,7 +1,6 @@
 # 🎲 MONATAC — Documentación técnica (UML y flujo)
 
 Diagramas UML y flujo detallado del juego. Están en **Mermaid**, así que GitHub los dibuja automáticamente.
-La sintaxis de Unity/C# se movió a un archivo aparte: **[SintaxisUnity.md](SintaxisUnity.md)**.
 
 **Índice**
 1. [Qué indica cada tipo de flecha](#-1-qué-indica-cada-tipo-de-flecha)

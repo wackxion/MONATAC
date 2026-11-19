@@ -203,8 +203,9 @@ classDiagram
 
 **Clave:** `EstadoOnline` tiene la `Partida` **solo en el servidor**; a los clientes les llega todo como
 NetworkVariables + NetworkList (el "espejo"). Los *presenters* (`VistaOnline`, `ManoOnline`, …) solo
-**leen** ese espejo y dibujan. `SesionRed` mantiene el roster `clientId → número` y, para la **reconexión**,
-reconoce a un jugador que vuelve por un `playerId` estable (Connection Approval).
+**leen** ese espejo y dibujan. `SesionRed` mantiene el roster `clientId → número` y, con **Connection
+Approval** + un `playerId` estable, reconoce a un jugador que **reconecta** (vuelve a su lugar) o deja entrar
+como **espectador** a quien se une con la partida en curso (sin slot: `NumeroDe` = -1).
 
 ---
 

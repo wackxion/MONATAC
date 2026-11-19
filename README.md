@@ -97,7 +97,7 @@ Además del HotSeat, MONATAC tiene un **modo online** para jugar en **red local*
   calculan resultados**, solo leen el estado sincronizado y lo dibujan.
 - **Cómo jugar:** Menú → **Online** → **Crear partida** (host) o **Unirse** escribiendo la IP del host
   (vacío = misma PC). En el **lobby**, cada uno elige nombre y personaje, y el **host** configura **HP
-  inicial** y **cantidad de rondas** (con validación). **Iniciar** lleva a todos a la partida.
+  inicial**, **cantidad de rondas** y **tiempo de turno** (con validación). **Iniciar** lleva a todos a la partida.
 - **Pantalla de carga:** al arrancar, cada jugador espera en una pantalla de carga y la partida se
   **revela para todos a la vez** cuando terminaron de entrar.
 - **En partida:** mismo flujo de turno en 2 pasos (elegir acción → cambiar objetivo / elegir cartas →
@@ -106,9 +106,12 @@ Además del HotSeat, MONATAC tiene un **modo online** para jugar en **red local*
 - **Pulido online:** sonidos, botones que se habilitan/apagan + resaltado de la acción, cartas usables
   por acción en gris, contador de rondas, animación de la carta grupal, pausa, revancha y manejo de
   desconexiones.
+- **Extras (Destacado):** **tiempo límite de turno** (configurable en el lobby; el server pasa el turno
+  solo), **reconexión** (el que se cae queda *ausente* y vuelve a su mismo lugar) y **modo espectador**
+  (unirse a mirar una partida en curso, sin poder actuar).
 
 > **Cómo se prueba:** abrir **2 instancias** (una build + el editor en Play, o dos builds). Una crea la
-> sala (Host) y la otra se une. *(Pendiente para Destacado: descubrir salas por LAN + espectador.)*
+> sala (Host) y la otra se une. *(Pendiente para Destacado: descubrir salas por LAN.)*
 
 **Qué se sincroniza:** lo público (turno, objetivo, HP, monedas, cantidad de cartas, rondas, fase del
 turno) por `NetworkVariable`/`NetworkList`; lo privado (tu mano, el resultado de tu acción) por **RPC
@@ -408,5 +411,6 @@ Materia Programación en Videojuegos II.
 **TFI – Etapa Final (Online):** se agregó el **multijugador en red local** con **servidor autoritativo**
 (Netcode for GameObjects): lobby con configuración validada, partida completa sincronizada (turnos,
 dados, cartas, grupales), UI informativa (ID + sala, resultado al emisor), pantalla de carga, pulido
-(sonidos, estados de botones, contador de rondas, animación grupal) y manejo de desconexiones.
-**Pendiente para Destacado:** lobby avanzado (descubrir salas por LAN + espectador).
+(sonidos, estados de botones, contador de rondas, animación grupal) y manejo de desconexiones. Además:
+**tiempo límite de turno**, **reconexión** de clientes y **modo espectador** (unirse a mirar en curso).
+**Pendiente para Destacado:** descubrir salas por LAN.

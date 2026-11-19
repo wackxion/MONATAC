@@ -3,6 +3,9 @@
 Listado organizado de las tareas de programación del proyecto, agrupadas por área.
 **Estado:** ✅ hecho · 🟡 en progreso · 🔜 pendiente.
 
+> 📌 El backlog **completo y al día** de la **Etapa Final (online)** está en **Trello** (link en el README).
+> Este archivo deja el registro de las etapas previas (HotSeat) + un resumen del online (sección 9).
+
 ---
 
 ## 1. Datos (capa `/Data`)
@@ -68,7 +71,7 @@ Listado organizado de las tareas de programación del proyecto, agrupadas por á
 |---|---|
 | Escena `MENU` con botones 2 / 3 / 4 jugadores | ✅ |
 | Cargar la escena `juego` con la cantidad elegida | ✅ |
-| Botón Multijugador Online (placeholder "Próximamente") | ✅ |
+| Multijugador Online — **modo completo en red local** (ya no es placeholder) | ✅ |
 | Pantalla de carga con barra de progreso ( LoadingScreen.cs ) | ✅ |
 | Pantalla de selección de personajes y nombres ( SeleccionPersonajesManager.cs ) | ✅ |
 
@@ -105,10 +108,23 @@ Listado organizado de las tareas de programación del proyecto, agrupadas por á
 | **MVP estricto**: `PresentadorJuego` en `/Rules` (Modelo `Partida`, Vista `GameManager`) — aplicado a "Cambiar Objetivo" | ✅ |
 | **Acción secundaria nueva** `AccionDescartar` (herencia + polimorfismo): tira 1 carta, sin dados, pierde el turno | ✅ |
 
+## 9. Online — TFI Etapa Final (red local, NGO)
+| Tarea | Estado |
+|---|---|
+| Lobby online: crear / unirse, nombre, personaje, config validada (HP / rondas / tiempo de turno) | ✅ |
+| Servidor autoritativo (la `Partida` corre solo en el server) + sincronización (NetworkVariable / NetworkList) | ✅ |
+| Acciones por RPC, dados en el server, mano privada dirigida, resultado al emisor | ✅ |
+| Pantalla de carga sincronizada + pulido (sonidos, botones, cartas por acción, rondas, animación grupal) | ✅ |
+| **Tiempo límite de turno** (configurable; el server pasa el turno solo) | ✅ |
+| **Reconexión** de clientes (ausente → vuelve a su lugar; Connection Approval + `playerId`) | ✅ |
+| **Modo espectador** (unirse a mirar una partida en curso) | ✅ |
+| Builds Windows + Linux | 🔜 |
+| Lobby avanzado: **descubrir salas por LAN** | 🔜 |
+
 ---
 
 ## 🔜 Pendientes (backlog futuro, por prioridad)
-1. **Multijugador online** (el botón ya está preparado).
-2. **Balance y pruebas**: HP inicial configurable (hoy 40 para probar, real 100), testeo de partidas de 3–4 jugadores.
+1. **Builds** Windows + Linux y **video** de la entrega.
+2. **Afinar balance / duración** de la partida (5–10 min).
 3. **Cartas grupales más fieles** (ej. aviso visual de Ley Marcial, elección de carta en Descarte Grupal).
-4. **Tests automáticos** de la lógica (`/Data` y `/Rules`) para probar sin abrir Unity — ahora es posible porque esas capas son C# puro. Ej.: probar `Dado`, `Partida` (turnos, rondas, victoria), `Accion` (dados y efecto), `Jugador` (daño/cura/monedas).
+4. **Lobby avanzado — descubrir salas por LAN** (el modo espectador ya está hecho).

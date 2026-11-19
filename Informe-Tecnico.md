@@ -135,7 +135,8 @@ juego (carga en red) y una **pantalla de carga** espera a que todos entren para 
 ganador y las estadísticas; **Revancha** (`ReiniciarRpc`) recrea la partida sin desconectar a nadie.
 **Desconexión:** si se cae el host, los clientes vuelven al menú; si se cae un **cliente**, queda
 **ausente** (conserva su estado) y puede **reconectar** a su mismo lugar; si no vuelve a tiempo, se elimina
-y la partida sigue.
+y la partida sigue. **Espectador:** si alguien se une con la partida en curso, entra a **mirar** (sin slot,
+no puede actuar).
 
 ---
 
@@ -165,6 +166,9 @@ HotSeat y en Online porque es `/Rules` puro.
 - **Reconexión de clientes:** al caerse, el jugador no se elimina sino que queda **ausente**; con
   *Connection Approval* y un `playerId` estable, el server lo reconoce al volver y lo devuelve a su lugar
   (el estado público llega por *late-join* de las `NetworkVariable`; la mano se reenvía por RPC dirigido).
+- **Modo espectador:** un cliente que se une con la partida **en curso** entra como **espectador** (se
+  aprueba en el *Connection Approval* pero sin slot de jugador, así `NumeroDe` devuelve -1 y sus acciones se
+  rechazan solas). Ve el estado público por *late-join*; no recibe mano ni puede actuar.
 - **Robustez de conexión:** al unirse sin sala, se **falla rápido** (timeout corto) y se avisa; antes de
   crear/unirse se **cierra** cualquier conexión colgada, para no quedar trabado.
 - **Nombre del cliente:** se sincroniza en cada tecla (`onValueChanged`) porque el input del cliente no
