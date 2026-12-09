@@ -36,6 +36,10 @@ public struct EntradaLobby : INetworkSerializable, System.IEquatable<EntradaLobb
 
 public class SalaEspera : NetworkBehaviour
 {
+    [Header("Cabecera (arriba · info de la sala) · separada de los nombres")]
+    public TMP_Text textoCodigoSala;        // "Sala #1234" (código de la sala · sincronizado)
+    public TMP_Text textoMiJugador;         // "Sos el Jugador N" (quién soy en esta sala)
+
     [Header("Personajes (los mismos de la selección local)")]
     public Sprite[] spritesPersonajes;      // los avatares
     public string[] nombresPersonajes;      // los nombres (mismo orden)
@@ -63,6 +67,10 @@ public class SalaEspera : NetworkBehaviour
 
     public NetworkList<EntradaLobby> entradas;
 
+    // Código de sala sincronizado: el HOST lo escribe al spawnear; los clientes lo LEEN.
+    // (En el lobby el cliente no tiene el código localmente porque se unió por IP, no por código.)
+    public NetworkVariable<int> codigoSalaRed = new NetworkVariable<int>(0);
+
     private int inputConectado = -1;   // a qué slot (mi número) le enganchamos el envío del nombre por código
 
     void Awake()
@@ -73,6 +81,12 @@ public class SalaEspera : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         entradas.OnListChanged += AlCambiar;
+
+        // Código de sala: el server lo publica; cuando cambia (al cliente le llega luego), redibujo.
+        codigoSalaRed.OnValueChanged += AlCambiarCodigo;
+        if (IsServer && SesionRed.Instancia != null)
+            codigoSalaRed.Value = SesionRed.Instancia.CodigoSala;
+
         if (IsServer)
         {
             foreach (ulong id in NetworkManager.Singleton.ConnectedClientsIds)
@@ -96,6 +110,7 @@ public class SalaEspera : NetworkBehaviour
     public override void OnNetworkDespawn()
     {
         entradas.OnListChanged -= AlCambiar;
+        codigoSalaRed.OnValueChanged -= AlCambiarCodigo;
         if (IsServer && NetworkManager.Singleton != null)
             NetworkManager.Singleton.OnClientConnectedCallback -= AgregarSiFalta;
 
@@ -106,6 +121,9 @@ public class SalaEspera : NetworkBehaviour
     }
 
     private void AlCambiar(NetworkListEvent<EntradaLobby> e) => Mostrar();
+
+    // El código llega al cliente después del spawn → redibujo para que aparezca en la cabecera.
+    private void AlCambiarCodigo(int anterior, int nuevo) => Mostrar();
 
     // Agrega al jugador de 'clientId' si todavía no está (solo server).
     private void AgregarSiFalta(ulong clientId)
@@ -229,6 +247,12 @@ public class SalaEspera : NetworkBehaviour
         int miNumero = -1;
         foreach (EntradaLobby e in entradas)
             if (e.clientId == miId) { miNumero = e.numero; break; }
+
+        // --- Cabecera (arriba, separada de los nombres): código de sala + quién soy ---
+        if (textoCodigoSala != null)
+            textoCodigoSala.text = (codigoSalaRed.Value > 0) ? ("Sala #" + codigoSalaRed.Value) : "Sala";
+        if (textoMiJugador != null)
+            textoMiJugador.text = (miNumero >= 0) ? ("Sos el Jugador " + miNumero) : "Conectando...";
 
         if (slots == null) return;
         for (int i = 0; i < slots.Length; i++)
