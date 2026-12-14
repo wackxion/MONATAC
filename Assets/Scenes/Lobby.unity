@@ -6951,10 +6951,10 @@ MonoBehaviour:
   - {fileID: 3819491158844591646, guid: 2199fc37ab9bd684cb4150a3fcb5c7fe, type: 3}
   - {fileID: 1104227523298932468, guid: 92f1c86651662ce448e20a9c1459bbf2, type: 3}
   nombresPersonajes:
-  - Enano
-  - Arquero
-  - Esqueleto
-  - Mago
+  - ENANO
+  - ELFO
+  - NO MUERRTO
+  - MAGO
   slots:
   - {fileID: 1032190003}
   - {fileID: 1680619026}

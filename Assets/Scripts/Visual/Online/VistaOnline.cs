@@ -21,6 +21,26 @@ public class VistaOnline : MonoBehaviour
     [Header("Personajes (mismos sprites de la selección)")]
     public Sprite[] spritesPersonajes;
 
+
+
+
+
+   //[agregado para el integrador]
+    // =================================================
+
+
+    [Header("imagenes para los botones de habilidad")]
+    
+    public Image iconoBotonHabilidad;
+    public Sprite[] iconosHabilidad;
+    
+
+    //===============================================================
+    
+    
+    
+    
+    
     [Header("Paneles de jugador (orden = número de jugador 0..3)")]
     public GameObject[] paneles;     // panel de cada jugador (se muestra/oculta)
     public Image[] avatares;         // imagen del personaje
@@ -142,6 +162,28 @@ public class VistaOnline : MonoBehaviour
         // VISTA EGOCÉNTRICA: YO voy siempre en el primer panel y el resto rota.
         // En la pantalla de cada uno, el panel 0 es el suyo (como en los juegos de cartas).
         int miNumero = MiNumero(lista);
+
+
+
+
+
+        //[cambios para el integrador]
+        //================================================================
+
+        if (iconoBotonHabilidad != null && iconosHabilidad != null && miNumero >= 0 && miNumero < cant)
+        {
+            int miRaza = estado.jugadores[miNumero].personaje;
+            if (miRaza >= 0 && miRaza < iconosHabilidad.Length)
+                iconoBotonHabilidad.sprite = iconosHabilidad[miRaza];
+        }
+
+
+        //================================================================
+
+
+
+
+
 
         for (int s = 0; s < paneles.Length; s++)
         {

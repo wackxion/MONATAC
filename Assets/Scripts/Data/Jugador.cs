@@ -18,6 +18,22 @@ public class Jugador
     public int hp { get; private set; }
     public int hpMaximo { get; private set; }
     public int monedas { get; private set; }
+    
+
+
+    
+    // [cambios para el integrador]
+    //======================================
+
+    public bool escudoActivo {get; private set;} = false; // indica si el jugador tiene un escudo activo (para absorber daño)
+    public void ActivarEscudo() { escudoActivo = true; } // activa el escudo del jugador
+    public int bonusTiradaElfo {get; private set;} = 0; // indica el bonus que le da el elfo a la tirada del dado
+    public void ActivarBonusElfo(int n) { bonusTiradaElfo = n; } // activa el bonus del elfo
+    
+    //=============================== braian estubo aqui =======================
+
+
+
 
     // La mano de cartas del jugador (máximo 5 sin activar).
     public List<Carta> mano = new List<Carta>();
@@ -32,12 +48,34 @@ public class Jugador
 
     public bool EstaVivo() { return hp > 0; }
 
+
+
+
+
+
+    // [cambios para el integrador]
+    //================despues de jugar WOW me di cuenta ===============
+    public int ConsumirBonusTiradaElfo()
+    {
+        int bonus =  bonusTiradaElfo;
+        bonusTiradaElfo = 0; // resetea el bonus del elfo
+        return bonus;
+    }
+    
     // Recibe daño (el HP nunca baja de 0).
     public void RecibirDanio(int cantidad)
     {
+        if (escudoActivo){ escudoActivo = false; return;} 
+        // EL ESCUDO SE COME EL DAÑO Y SE DESACTIVA, NO HAY DAÑO AL JUGADOR
         hp -= cantidad;
         if (hp < 0) hp = 0;
     }
+
+    //=================================================================
+
+
+   
+     
 
     // Se cura (sin superar el máximo).
     public void Curar(int cantidad)

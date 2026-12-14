@@ -32,6 +32,20 @@ public class VistaJuegoUI : MonoBehaviour
     [Header("Sprites de personajes (MISMO orden que en la pantalla de selección)")]
     public Sprite[] spritesPersonajes;   // para aplicar el personaje que eligió cada jugador
 
+    //[agregado para el integrador]
+    // =================================================
+
+
+    [Header("imagenes para los botones de habilidad")]
+    
+    public Image iconoBotonHabilidad;
+    public Sprite[] iconosHabilidad;
+    
+
+    //===============================================================
+
+
+
     [Header("Del jugador en turno")]
     public TextMeshProUGUI textoMonedas;
 
@@ -179,6 +193,29 @@ public class VistaJuegoUI : MonoBehaviour
 
         // Monedas del jugador en turno.
         if (textoMonedas != null) textoMonedas.text = "" + enTurno.monedas;
+
+
+
+
+
+        // [cambios y agregados para el integrador]
+        //================e=e=e========================
+
+
+
+        if (iconoBotonHabilidad != null && iconosHabilidad != null)
+        {
+            int razaEnTurno = Config.personajesElegidos[indiceActual];
+            if (razaEnTurno >= 0 && razaEnTurno < iconosHabilidad.Length)
+                iconoBotonHabilidad.sprite = iconosHabilidad[razaEnTurno];
+        }
+
+
+
+
+
+        //==========================================
+
 
         if (textoTurno != null && !juegoTerminado) textoTurno.text = "Turno de " + enTurno.nombre;
 

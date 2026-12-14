@@ -32,4 +32,11 @@ public static class Reglas
     public const int DadosCurarse    = 2;
     public const int DadosRecolectar = 3;
     public const int DadosDescartar  = 0;   // Descartar no tira dados
+
+
+//[CAMBIOS AGREGAADOS PARA EL INTEGRADOR]
+    public const int RoboVidaNoMuerto = 5; // Cantidad de vida que roba el No Muerto al usar su habilidad
+    public const int DanioGrupalMago = 3; // Cantidad de daño que hace el Mago a todos los enemigos al usar su habilidad
+    public const int EnfriamientoHabilidad = 45; // Cantidad de segundo en enfriamiento
+    public const int SuerteDelElfo = 5; // los puntos que le suma a la tirada del dado el elfo al usar su habilidad
 }

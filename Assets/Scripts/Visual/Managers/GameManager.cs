@@ -55,6 +55,29 @@ public class GameManager : MonoBehaviour, IVistaJuego   // implementa la interfa
     private bool puedeComprar = false;    // ¿puede comprar cartas este turno? (solo si Recolectó)
     private bool juegoTerminado => partida.Terminada;
 
+
+
+
+
+
+
+
+    //[cambios para el parcial va agregado]
+    //===================================================
+    
+    private Dictionary<int, int> HabilidadUsadaEnRonda = new Dictionary<int, int>();
+    
+    //====================================================
+
+
+
+
+
+
+
+
+
+
     // [AGREGADO POR JULIAN] Variables para la animación de dados
     private int totalDados;               // resultado final de los dados (sin bonus/mult)
     private int totalFinal;               // resultado final con bonus y multiplicador
@@ -209,6 +232,24 @@ public class GameManager : MonoBehaviour, IVistaJuego   // implementa la interfa
         }
         totalFinal = totalDados * multiplicador + bonusCartas;
 
+
+
+
+
+        //[agregados para el integrador]
+        // me dio sueño ================================
+        
+        totalFinal += jugador.ConsumirBonusTiradaElfo(); 
+        
+        //========================================================
+
+
+
+
+
+
+
+
         // SFX: sonido de tirar los dados.
         if (GestorAudio.Instance != null) GestorAudio.Instance.SonidoDados();
 
@@ -225,6 +266,52 @@ public class GameManager : MonoBehaviour, IVistaJuego   // implementa la interfa
             AplicarAccionPostAnimacion();
         }
     }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    //[agregados para el integrador]
+    //=====================================================================
+    public void OnUsarHabilidad()
+    {
+        if (juegoTerminado) return;
+
+        int indice = indiceActual;
+        
+        // una vez por ronda 
+        if (HabilidadUsadaEnRonda.TryGetValue(indice, out int ronda)&& ronda == partida.RondaActual)
+        {Mensaje("Ya usaste tu habilidad en esta ronda."); return;}
+
+        int personaje = Config.personajesElegidos[indice];
+        Raza raza = Raza.Crear((TipoRaza)personaje);
+        Jugador usuario = Actual();
+        raza.UsarHabilidad(partida, usuario);
+
+        HabilidadUsadaEnRonda[indice] = partida.RondaActual;
+
+        Mensaje(usuario.nombre + " uso la habilidad de " + raza.Tipo + ".");
+        ActualizarUI();
+        VerificarVictoria();
+    }
+    //====================================================================
+
+
+
+
+
+
+
+
+
+
+
 
     // [AGREGADO POR JULIAN] Se llama cuando la animación de dados termina.
     // Aplica la acción con el resultado ya calculado.

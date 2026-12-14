@@ -1,3 +1,6 @@
+
+<img src="Assets/Sprites/MONATAC.png" alt="MONATAC" width="400">
+
 # 🎲 MONATAC
 
 **Juego de combate por turnos con dados y cartas para 2 a 4 jugadores — en una PC (HotSeat) o en red local (Online, servidor autoritativo).**
@@ -414,3 +417,59 @@ dados, cartas, grupales), UI informativa (ID + sala, resultado al emisor), panta
 (sonidos, estados de botones, contador de rondas, animación grupal) y manejo de desconexiones. Además:
 **tiempo límite de turno**, **reconexión** de clientes y **modo espectador** (unirse a mirar en curso).
 **Pendiente para Destacado:** descubrir salas por LAN.
+
+
+
+## INTEGRADOR - Sistemas de Razas
+
+>Mecanicas NUEVAS agregadas para el integrador. Funcionan en LOCAL y en ONLINE.
+>Son Dos SISTEMAS DIFERENCIADOS:
+
+### MECANICA 1 - Razas con HABILIDAD propia de cada una (herencia + polimorfismo + fabrica)
+- `enum TipoRaza {Enano, Elfo, NoMuerto, Mago}` (Data/RazaDefinicion.cs) 
+    - el orden de  las razas coinciden con el array de sprites para que `(TipoRaza)personaje` castee bien la habilidad.
+- `abstraccion Class Raza` (la clase padre) `abstract UsarHabilidad(Ipartida, jugador)` + una subclase por raza  (Rules/raza.cs).
+    - cada una hace un `override` usando el **Polimorfismo**.
+- **Fabrica:** `static Raza.crear(TipoRaza)` con esto traduzco el numero de personajes al objeto raza.
+- Patrones que aplica: herencia, clase abstracta, polimorfismo, Factory. (Mismo criterio que `Carta`/`Accion` del juego base, se integra sin `if` gigantes.)
+
+
+| Raza | Habilidad | Constante (Reglas) | Imagen |
+|---|---|---|---|
+| No Muerto | Roba vida al objetivo | `RoboVidaNoMuerto = 5` | <img src="Assets/Sprites/ROBODEVIDA.png" alt="Robo de vida" width="80"> |
+| Mago | Daño a Todos los rivales | `DanioGrupalMago = 3` | <img src="Assets/Sprites/ATAQUEGRUPAL.png" alt="ataque grupal" width="80">  |
+| Enano | Escudo: bloquea el proximo daño | (flag en `jugador`) | <img src="Assets/Sprites/ESCUDO.png" alt="escudo" width="80"> |
+| Elfo | +5 a su proxima tirada | `SuerteDelElfo = 5` | <img src="Assets/Sprites/SUERTE.png" alt="suerte" width="80"> |
+
+### MECANICA 2 - Control de uso de la habilidad
+- **Enfriamiento fijo de 45s** (`Reglas.EnfriamientoHabilidad = 45`), medido con el reloj del servidor 
+`NetworkManager.Singleton.ServerTime.Time` se guarda por jugador cuando vuelve a estar lista (`Dictionary<int,double>`).
+- **Una VEZ POR RONDA**: guardo en que ronda la uso cada jugador (`Dictionary<int,int>`) y comparo con `partida.RondaActual`.
+Las dos agendas se **reinician** (`.Clear()`) al empezar una partida nueva (revancha).
+
+### ONLINE - RPC + SERVIDOR AUTORITATIVO
+- Boton > `Pedir habilidad()` > `UsarHabilidadRpc()` marcado `[Rpc(SendTo.Server)]` (EstadoOnline.cs, un `NetworkBehaviour`).
+- El **servidor valida** (tu turno, partida no terminada, cooldown, una-por-ronda), crea la raza con la fabrica, ejecuta `usarHabilidad`
+y sincroniza con `EspejarPartida()`. si algo falla, avisa solo al emisor con `AvisarAlEmisor` (RPC dirigido).
+- El **icono del boton** corresponde a cada raza: fijo a la mia (`VistaOnline`).
+
+### LOCAL / HOTSEAT
+- `GameManager.OnUsarHabilidad()` - misma logica sin red: lee la raza con `(TipoRaza)Config.personajesElegidos[indiceActual]` > `Raza.Crear` > `UsarHabilidad`.
+- Limite "una por ronda" con un diccionario propio. El icono del boton **sigue al jugador en turno**.
+
+### TESTS
+- 5 test EditMode (NUnit) en `Tests/EditMode/RazaTest.cs`: NoMuerto, Enano (x2), Mago, Elfo. Prueban la logica pura sin abrir Unity (usando las capas Data/Rules).
+
+
+### Archivos del INTEGRADOR
+`Data/RazaDefinicion.cs`
+`Rules/raza.cs`
+`Data/Reglas.cs`
+`Data/Jugador.cs`
+`Visual/Online/EstadoOnline.cs`
+`Visual/Managers/GameManager.cs`
+`visual/UI/VistaJuegoUI.cs`
+`Visual/Online/VistaOnline.cs`
+`Test/EditMode/RazaTest.cs`
+
+

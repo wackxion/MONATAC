@@ -130,6 +130,33 @@ public class EstadoOnline : NetworkBehaviour
     private readonly HashSet<int> ausentes = new HashSet<int>();
     private readonly Dictionary<int, double> expulsaEn = new Dictionary<int, double>();
 
+
+
+
+
+
+
+
+    //[AGREGADOS PARA EL INTEGRADOR]
+    //==================================================================================
+
+    // server: para cada jugador, cuándo puede volver a usar su habilidad
+    private readonly Dictionary<int, double> 
+    
+    habilidadListaEn = new Dictionary<int, double>(); 
+    
+    // guardo que jugador usao en que ronda la habilidad para que no la usen dos veces en el mismo turno
+    private readonly Dictionary<int, int> habilidadUsandaEnRonda = new Dictionary<int, int>();  
+
+    //==============================================================================
+
+
+
+
+
+
+
+
     // --- Mi mano (B2.2): el cliente la guarda como NOMBRES de carta (para dibujar los sprites) ---
     public readonly List<string> MiMano = new List<string>();   // nombres de MIS cartas, en orden
     public event System.Action MiManoCambio;                    // avisa a la UI de cartas cuando cambia
@@ -234,12 +261,28 @@ public class EstadoOnline : NetworkBehaviour
         gestorCartas = new GestorCartas(descarte);              // resuelve las cartas (reusa /Rules)
         yaActuo = false;                                        // nadie actuó todavía en esta partida
         ausentes.Clear(); expulsaEn.Clear();                    // nueva partida: nadie ausente
+
+
+
+
+
+
+        //[cambios agregados para el integrador]
+        //===================================================================================
+
+        habilidadListaEn.Clear(); habilidadUsandaEnRonda.Clear(); // resetea los cooldowns de habilidad al reiniciar la partida
+
+        //==============================================================================
+
+
+
+
+
         RepartirManoInicial(0);                                 // todos arrancan SIN cartas (se consiguen comprando)
         generacionPartida.Value++;                              // nueva partida → la UI resetea su estado visual
         EspejarPartida();
         ArrancarRelojTurno();                                   // arranca el timer del primer turno (y en la revancha)
     }
-
     public override void OnNetworkDespawn()
     {
         turnoActual.OnValueChanged -= AlCambiarTurno;
@@ -527,6 +570,74 @@ public class EstadoOnline : NetworkBehaviour
     // Botón "Cambiar objetivo": rota a quién apunta el ataque (lo valida y aplica el server · B4).
     public void PedirCambiarObjetivo() { CambiarObjetivoRpc(); }
 
+
+
+
+
+
+
+
+
+
+
+    //=========================================================================
+    //[ESTOS CAMBIOS SON PARA EL INTEGRADOR - las peticiones al servidor para usar habilidad determinada segun la raza del jugador]
+
+    public void PedirUsarHabilidad(){usarHabilidadRpc();}  //esto es para el boton de UI
+    [Rpc(SendTo.Server)]
+    private void usarHabilidadRpc(RpcParams rpcParams = default)
+    {
+        ulong sender = rpcParams.Receive.SenderClientId; // quien lo pidió (host o cliente)
+        int numeroJugador = NumeroDelQuePide(rpcParams); // quien es el jugador (del roster del server)
+
+        if (numeroJugador != partida.IndiceActual) { AvisarAlEmisor(sender, " No es tu turno."); return; }
+        if (partida.Terminada){AvisarAlEmisor(sender, "la Partida ya termino");return;}
+
+        double ahora = NetworkManager.Singleton.ServerTime.Time; // tiempo del server
+        if (habilidadListaEn.TryGetValue(numeroJugador, out double listoEn) && ahora < listoEn)
+        {
+            int faltan = Mathf.CeilToInt((float)(listoEn - ahora));
+            AvisarAlEmisor(sender, "Habilidad en enfriamiento faltan: "+ faltan + " seg.");
+            return;
+        }
+
+        if (habilidadUsandaEnRonda.TryGetValue(numeroJugador, out int rondaUsada) && rondaUsada == partida.RondaActual)
+        {
+            AvisarAlEmisor(sender, "Ya usaste tu habilidad en esta ronda.");
+            return;
+        }
+
+        // el server revisa que raza es el juegador y la crea en la fabrica de razas y luego llama a la habilidad de esa raza
+        int personaje = PersonajeDe(numeroJugador);
+        Raza raza = Raza.Crear((TipoRaza)personaje); 
+
+        Debug.Log("Jugador " + numeroJugador + " está usando la habilidad de la raza " + raza.Tipo); //debug para ver si laz raza y la habilidad se cordinan correctamente
+
+        Jugador usuario = partida.Jugadores[numeroJugador];
+
+        raza.UsarHabilidad(partida, usuario); // llama a la habilidad de la raza del jugador
+
+        habilidadUsandaEnRonda[numeroJugador] = partida.RondaActual; // marca que ya usó la habilidad en esta ronda
+
+        habilidadListaEn[numeroJugador] = ahora + Reglas.EnfriamientoHabilidad; // empieza a correr el tiempo de enfriamiento de la habilidad
+
+        EspejarPartida(); // actualiza el estado general de la partida para todos los clientes
+        RevisarFin(); // revisa si la partida terminó después de usar la habilidad
+        
+    }
+
+    //=========================================================================
+
+
+
+
+
+
+
+
+
+
+
     // --- Selección de cartas por CLICK (B2.2): la maneja la UI de la mano (ManoOnline) ---
     // La mano llama a ClickCarta; según la acción elegida, descarta esa carta o la selecciona.
     public void ClickCarta(int indice)
@@ -617,7 +728,25 @@ public class EstadoOnline : NetworkBehaviour
 
         int[] valores = TirarDados(accion.CantidadDados + dadosExtra);        // tira (base + extra)
         int total = Sumar(valores) * multiplicador + bonus;                   // total CON cartas (antes de defensas)
+        
+        
+        
+        
 
+
+        //[agregado para el integrador]
+        //====================================braian se aburrio======================================================
+        total += jugador.ConsumirBonusTiradaElfo();  // bonus de elfo solo una vez por turno  y antes de lanzar dados
+
+        //============================= que poco profecionalidad========================================
+        
+
+        
+
+
+
+        
+        
         // ...pero el EFECTO se aplica RECIÉN cuando los dados paran (como el callback del HotSeat).
         yaActuo = true;        // una acción por turno (7C)
         resolviendo = true;    // bloquea otra acción / pasar turno mientras gira la animación

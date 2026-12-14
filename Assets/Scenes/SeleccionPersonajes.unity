@@ -844,14 +844,14 @@ MonoBehaviour:
   - {fileID: 1186895697}
   spritesPersonajes:
   - {fileID: 1201783226982370193, guid: 20ab81874c2545e4699d18a9bd3b4aa4, type: 3}
-  - {fileID: 1104227523298932468, guid: 92f1c86651662ce448e20a9c1459bbf2, type: 3}
   - {fileID: -4874649447994018067, guid: 39231bf054d4b4849885b6dc0589de8f, type: 3}
   - {fileID: 3819491158844591646, guid: 2199fc37ab9bd684cb4150a3fcb5c7fe, type: 3}
+  - {fileID: 1104227523298932468, guid: 92f1c86651662ce448e20a9c1459bbf2, type: 3}
   nombresPersonajes:
   - Enano
+  - Elfo
+  - No Muerto
   - Mago
-  - Arquero
-  - Esqueleto
   botonJugar: {fileID: 1684241442}
 --- !u!114 &245560578
 MonoBehaviour:
